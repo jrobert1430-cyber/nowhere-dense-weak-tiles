@@ -1,0 +1,34 @@
+\providecommand{\bysame}{\leavevmode\hbox to3em{\hrulefill}\thinspace}
+\providecommand{\MR}{\relax\ifhmode\unskip\space\fi MR }
+% \MRhref is called by the amsart/book/proc definition of \MR.
+\providecommand{\MRhref}[2]{%
+  \href{http://www.ams.org/mathscinet-getitem?mr=#1}{#2}
+}
+\providecommand{\href}[2]{#2}
+\begin{thebibliography}{1}
+
+\bibitem{fuglede1974}
+Bent Fuglede, \emph{Commuting self-adjoint partial differential operators and a group theoretic problem}, Journal of Functional Analysis \textbf{16} (1974), no.~1, 101--121.
+
+\bibitem{iosevichkolountzakis2013}
+Alex Iosevich and Mihail~N. Kolountzakis, \emph{Periodicity of the spectrum in dimension one}, Analysis \& PDE \textbf{6} (2013), no.~4, 819--827.
+
+\bibitem{klms2024}
+Gergely Kiss, Itay Londner, M{\'a}t{\'e} Matolcsi, and G{\'a}bor Somlai, \emph{A lonely weak tile}, arXiv:2410.04948, 2024.
+
+\bibitem{klm2023}
+Mihail~N. Kolountzakis, Nir Lev, and M{\'a}t{\'e} Matolcsi, \emph{Spectral sets and weak tiling}, Sampling Theory, Signal Processing, and Data Analysis \textbf{21} (2023), no.~2, Paper No. 31.
+
+\bibitem{klm2025}
+\bysame, \emph{Geometric implications of weak tiling}, arXiv:2506.23631, 2025.
+
+\bibitem{levmatolcsi2022}
+Nir Lev and M{\'a}t{\'e} Matolcsi, \emph{The {F}uglede conjecture for convex domains is true in all dimensions}, Acta Mathematica \textbf{228} (2022), no.~2, 385--420.
+
+\bibitem{matolcsi2005}
+M{\'a}t{\'e} Matolcsi, \emph{Fuglede's conjecture fails in dimension 4}, Proceedings of the American Mathematical Society \textbf{133} (2005), no.~10, 3021--3026.
+
+\bibitem{tao2004}
+Terence Tao, \emph{Fuglede's conjecture is false in 5 and higher dimensions}, Mathematical Research Letters \textbf{11} (2004), no.~2, 251--258.
+
+\end{thebibliography}

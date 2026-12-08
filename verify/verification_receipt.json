@@ -1,0 +1,139 @@
+{
+  "schema_version": "1.0",
+  "title": "Structural Obstructions to Nowhere-Dense Weak Tiles: Boundary Nullity, Essential-Closure Half-Density, and Mandatory Singular-Continuous Components",
+  "author": "Josh Roberts",
+  "generated_utc": "2026-12-07T22:47:47Z",
+  "lean_toolchain": "leanprover/lean4:v4.33.1",
+  "build_command": "lake build && lake env lean scripts/audit_axioms.lean",
+  "build_exit_code": 0,
+  "sorry_count": 0,
+  "custom_axiom_count": 0,
+  "warning_count": 0,
+  "total_lean_loc": 1309,
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "audited_declarations": [
+    {
+      "name": "CompactWeakTile.usc_measure_sub_preimage",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.compact_weakTile_measure_frontier_eq_zero",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.not_weakTile_of_isCompact_isNowhereDense",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.one_le_closure_conv_of_nowhereDense_weakTile",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.half_density_of_nowhereDense_symmetric_weakTile",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.one_le_cont_closure_conv_of_nowhereDense_weakTile",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.not_purelyAtomic_weakTile_of_isNowhereDense",
+      "module": "NowhereDenseWeakTiles/CompactWeakTile.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.half_density_essClosure_of_nowhereDense_symmetric_weakTile",
+      "module": "NowhereDenseWeakTiles/SingularContinuousObstruction.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.continuousAt_ac_sub_preimage",
+      "module": "NowhereDenseWeakTiles/SingularContinuousObstruction.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.one_le_singCont_essClosure_conv_of_nowhereDense_weakTile",
+      "module": "NowhereDenseWeakTiles/SingularContinuousObstruction.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "name": "CompactWeakTile.not_atomicPlusAC_weakTile_of_isNowhereDense",
+      "module": "NowhereDenseWeakTiles/SingularContinuousObstruction.lean",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "source_sha256": {
+    "lean-toolchain": "3aac669c7a910ec2389f4e4f921b605adf6ebf2d1e0c9b9cd0be4d33f3f5db71",
+    "lakefile.toml": "db4bbc6b274633ca0736384ad32e6c2817d9da7da9546601413d3f6a7a6d6f6b",
+    "NowhereDenseWeakTiles.lean": "5bab1473f97fe1e6f965e319c37dafed241472d4594c20c9dd53d847c8b93959",
+    "NowhereDenseWeakTiles/CompactWeakTile.lean": "d80c2e7804a43e64a3711c58337263cce14ea1bcc0904fc04af91374cee2d03d",
+    "NowhereDenseWeakTiles/SingularContinuousObstruction.lean": "f48164243add827a9b17ba0d293351796c6d565be24620b4fd0f62563b388673",
+    "scripts/audit_axioms.lean": "e7942790ba019551e83e1708841c2f3182cf5bd59b8efbc722b13a9e0428f604",
+    "paper/main.tex": "a2e685c1de2679cb9f0562a176395b9c4ad35f1081013211516b93afac06b81b",
+    "paper/references.bib": "1817ac69df8688e28ce0ea6327708ac2dd0b1c7e70b1338ebec8c853fffbdd04",
+    "paper/main.bbl": "1b7ec6edda1c11b644d49345e130f385a65ceb920eb094632f42f94115b33108"
+  },
+  "manuscript_verification": {
+    "pages": 10,
+    "pdf_bytes": 379627,
+    "pdf_sha256": "883a893687a849f69889959899a38427b73c98ecd17af1cc1efe2bb97ad472e4",
+    "latex_warnings": 0,
+    "overfull_hboxes": 0,
+    "underfull_hboxes": 0
+  },
+  "mathlib_rev": "0df444a360eaa60ab8c11dca51a86af692955474"
+}

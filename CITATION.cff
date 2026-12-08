@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this Lean 4 formalization or manuscript, please cite it as below."
+title: "Structural Obstructions to Nowhere-Dense Weak Tiles: Boundary Nullity, Essential-Closure Half-Density, and Mandatory Singular-Continuous Components"
+type: software
+version: "1.0.0"
+date-released: "2026-12-07"
+repository-code: "https://github.com/jrobert1430-cyber/nowhere-dense-weak-tiles"
+license:
+  - Apache-2.0
+  - CC-BY-4.0
+authors:
+  - family-names: "Roberts"
+    given-names: "Josh"
+keywords:
+  - Fuglede conjecture
+  - spectral sets
+  - weak tiling
+  - nowhere dense sets
+  - singular continuous measures
+  - Lean 4
+  - formal verification
+abstract: >-
+  A machine-checked Lean 4 (v4.33.1) formalization (11 audited theorems across
+  1,309 lines, 0 sorry, standard axioms only) and accompanying manuscript
+  establishing structural obstructions to bounded nowhere-dense weak tiles in R^d
+  (all d >= 1), motivated by Problem 7.1 of Kolountzakis, Lev, and Matolcsi
+  (2023). Results include: (1) compact boundary nullity m(frontier E) = 0,
+  ruling out every compact nowhere-dense weak tile of positive measure in all
+  dimensions; (2) the half-density obstruction 2*m(Omega) <= m(Omega*) on the
+  essential closure Omega* for symmetric weak-tiling measures; and (3) a
+  singular-continuous lower bound nu_sc(x_0 - Omega*) >= 1 on Omega*, showing
+  that no bounded measurable nowhere-dense set of positive measure can weakly
+  tile its complement by any purely atomic plus absolutely continuous measure.

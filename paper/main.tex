@@ -1,0 +1,846 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[T1]{fontenc}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Structural Obstructions to Nowhere-Dense Weak Tiles: Boundary Nullity, Essential-Closure Half-Density, and Mandatory Singular-Continuous Components},
+  pdfauthor={Josh Roberts}
+}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+\emergencystretch=1.5em
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\1}{\mathbf{1}}
+\newcommand{\m}{m}
+\newcommand{\cl}[1]{\overline{#1}}
+\newcommand{\esscl}[1]{#1^{*}}
+\newcommand{\fr}{\partial}
+\newcommand{\intr}{\operatorname{int}}
+\newcommand{\ball}[2]{B(#1,#2)}
+\newcommand{\cball}[2]{\overline{B}(#1,#2)}
+\newcommand{\nuac}{\nu_{\mathrm{ac}}}
+\newcommand{\nusc}{\nu_{\mathrm{sc}}}
+\newcommand{\nud}{\nu_{\mathrm{d}}}
+\newcommand{\nuc}{\nu_{\mathrm{c}}}
+
+\title[Structural Obstructions to Nowhere-Dense Weak Tiles]{%
+Structural Obstructions to Nowhere-Dense Weak Tiles:\\
+Boundary Nullity, Essential-Closure Half-Density, and\\
+Mandatory Singular-Continuous Components}
+
+\author{Josh Roberts}
+\date{December 7, 2026}
+
+\subjclass[2020]{Primary 42B05, 28A75; Secondary 52C22, 03B35.}
+\keywords{Fuglede conjecture, spectral sets, weak tiling, nowhere dense sets, singular continuous measures, Lean 4 formalization.}
+
+\begin{document}
+
+\begin{abstract}
+Motivated by Problem~7.1 of Kolountzakis, Lev, and Matolcsi~(2023)---asking whether a bounded, nowhere dense subset $\Omega \subset \R^d$ ($d \ge 2$) of positive Lebesgue measure can be spectral---we prove four structural obstructions to bounded nowhere-dense weak tiles in every dimension $d \ge 1$, all machine-checked in Lean~4 against Mathlib using only standard axioms.
+First, we prove the compact-set dual of Lev and Matolcsi's open-set boundary theorem: if $E \subset \R^d$ is compact and weakly tiles $E^c$ with respect to a locally finite Borel measure $\nu$, then $\m(\fr E) = 0$. Consequently, no compact nowhere-dense set of positive measure (symmetric or not) can weakly tile its complement or be spectral in any dimension $d \ge 1$; combined with KLM~(2023, Thm.~1.7), no product $E \times B$ with bounded measurable $B$ weakly tiles its complement or is spectral.
+Second, for any bounded measurable nowhere-dense $\Omega \subset \R^d$ weakly tiling $\Omega^c$ with a symmetric locally finite $\sigma$-finite Borel measure $\nu$, we prove $2\m(\Omega) \le \m(\esscl{\Omega}) \le \m(\cl{\Omega})$, where $\esscl{\Omega}$ is the essential closure.
+Third, for any decomposition $\nu = \nud + \nuc$ into locally finite purely atomic $\nud = \sum_{n=0}^{\infty} c_n \delta_{t_n}$ and locally finite $\nuc$, we prove $\nuc(x - \cl{\Omega}) \ge 1$ for every $x \in \R^d$, ruling out all purely atomic weak tilings.
+Fourth, writing $\nu = \nud + \nuac + \nusc$ with $\nuac \ll \m$, we prove $\nusc(x_0 - \esscl{\Omega}) \ge 1$ for every $x_0 \in \esscl{\Omega}$, so every weak-tiling measure of a bounded measurable nowhere-dense set of positive measure must have $\nusc \neq 0$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+\label{sec:intro}
+
+A measurable set $\Omega \subset \R^d$ of positive finite Lebesgue measure
+$0 < \m(\Omega) < \infty$ is called \emph{spectral} if there exists a countable
+set $\Lambda \subset \R^d$ (a \emph{spectrum} of $\Omega$) such that the system
+of exponential functions $\{e^{2\pi i \langle \lambda, x \rangle} : \lambda \in \Lambda\}$
+forms an orthogonal basis of $L^2(\Omega)$.
+Fuglede~\cite{fuglede1974} conjectured that $\Omega$ is spectral if and only if
+$\Omega$ tiles $\R^d$ by translations. Although the conjecture is false in general
+in dimensions $d \ge 3$ (starting with Tao~\cite{tao2004} in $d \ge 5$), Lev and
+Matolcsi~\cite{levmatolcsi2022} proved that Fuglede's conjecture holds for all
+convex bodies in every dimension $d \ge 1$.
+
+A centerpiece of Lev and Matolcsi's work is the notion of \emph{weak tiling}.
+
+\begin{definition}[Weak tiling of the complement]
+\label{def:weak-tile}
+Let $\Omega \subset \R^d$ be a measurable set\footnote{In Theorem~\ref{thm:cont-bound} and Corollary~\ref{cor:no-atomic}, the measurability hypothesis on $\Omega$ is not needed: $\nu(x - \Omega)$ is interpreted as the outer measure, matching our Lean~4 formalization.} and let $\nu$ be a positive locally
+finite Borel measure on $\R^d$. We say that $\Omega$ \emph{weakly tiles its
+complement} $\Omega^c = \R^d \setminus \Omega$ with respect to $\nu$ if
+\begin{equation}
+\label{eq:weak-tile}
+(\1_\Omega * \nu)(x) \;=\; \nu(x - \Omega) \;=\; \1_{\Omega^c}(x)
+\qquad\text{for }\m\text{-almost every } x \in \R^d,
+\end{equation}
+where $x - \Omega = \{y \in \R^d : x - y \in \Omega\}$ is the preimage of $\Omega$
+under $y \mapsto x - y$.
+\end{definition}
+
+By \cite[Theorem~1.5]{levmatolcsi2022}, every spectral set $\Omega \subset \R^d$
+weakly tiles its complement with respect to a positive locally finite Borel measure
+$\nu$; moreover, the measure $\nu$ constructed in \cite[\S 3]{levmatolcsi2022}
+is \emph{symmetric} ($\nu(-A) = \nu(A)$ for every Borel set $A \subset \R^d$),
+since the autocorrelation $\gamma$ in \cite[Theorem~3.1]{levmatolcsi2022} is a
+vague limit of the even measures $|\Lambda_r|^{-1}\delta_{\Lambda_r} * \delta_{-\Lambda_r}$,
+so $\widehat{\gamma}$ and hence $\nu = \widehat{\gamma}/\m(\Omega) - \delta_0$ are even.
+Further geometric consequences of weak tiling have been investigated in
+\cite{klm2023,klms2024,klm2025}.
+
+In \cite[Problem~7.1]{klm2023} (originating in Matolcsi~\cite{matolcsi2005}),
+Kolountzakis, Lev, and Matolcsi asked:
+\begin{quote}
+\emph{Let $\Omega \subset \R^d$ be a bounded, nowhere dense set of positive measure.
+Can $\Omega$ be a spectral set?}
+\end{quote}
+In dimension $d = 1$, the answer is known to be negative: by
+Iosevich--Kolountzakis~\cite{iosevichkolountzakis2013}, any spectrum of a bounded
+measurable set $\Omega \subset \R$ is periodic, which forces $\Omega$ to multi-tile
+$\R$ by a lattice (and yields a purely atomic weak-tiling measure), incompatible
+with $\Omega$ being nowhere dense of positive measure. In \cite{klm2023}, the
+authors also proved that no symmetric fat Cantor set $E \subset \R$ of positive
+measure can weakly tile its complement (\cite[Theorem~1.8]{klm2023}), and that no
+product $E \times B \subset \R \times \R^m$ of a symmetric Cantor set with a
+bounded measurable set $B$ is spectral (\cite[Theorem~1.9]{klm2023}).
+
+\subsection{Main results}
+
+This paper establishes four general obstructions to bounded nowhere-dense weak
+tiles in \emph{all dimensions $d \ge 1$}. Every theorem below is formulated
+purely in terms of weak tiling~\eqref{eq:weak-tile} and verified mechanically in
+Lean~4 (\S\ref{sec:lean}).
+
+\begin{theorem}[Compact boundary nullity]
+\label{thm:compact-frontier}
+Let $d \ge 1$, let $E \subset \R^d$ be compact, and let $\nu$ be a locally finite
+Borel measure on $\R^d$. If $E$ weakly tiles $E^c$ with respect to $\nu$, then
+$\m(\fr E) = 0$.
+\end{theorem}
+
+Theorem~\ref{thm:compact-frontier} is the exact compact-set dual of
+\cite[Theorem~3.6]{levmatolcsi2022}, which proves $\m(\fr U) = 0$ for bounded
+\emph{open} spectral sets (via \cite[Theorem~3.5]{levmatolcsi2022}). For compact $E$,
+we instead introduce \emph{upper} semicontinuity of $x \mapsto \nu(x - E)$, and the
+proof occupies only a few lines (\S\ref{sec:compact}).
+
+\begin{corollary}[No compact nowhere-dense weak tiles or products]
+\label{cor:compact-nd}
+No compact nowhere-dense set $E \subset \R^d$ ($d \ge 1$) of positive Lebesgue
+measure---and hence no measurable set equal almost everywhere to a compact
+nowhere-dense set---can weakly tile its complement. In particular, no such set is
+spectral. Moreover, combined with \cite[Theorem~1.7]{klm2023}, for every compact
+nowhere-dense set $E \subset \R^n$ of positive measure and every bounded measurable
+set $B \subset \R^m$, the product $E \times B$ neither weakly tiles its complement
+nor is spectral.
+\end{corollary}
+
+Corollary~\ref{cor:compact-nd} completely settles the compact case of
+\cite[Problem~7.1]{klm2023} in all dimensions $d \ge 1$, with no symmetry
+assumption on either $E$ or $\nu$. It strictly subsumes both
+\cite[Theorem~1.8]{klm2023} and (via \cite[Theorem~1.7]{klm2023}) the full statement
+of \cite[Theorem~1.9]{klm2023}.
+
+To handle \emph{non-closed} bounded measurable nowhere-dense sets $\Omega$, define
+the \emph{essential closure} (Lebesgue measure-theoretic support)
+\begin{equation}
+\label{eq:ess-closure}
+\esscl{\Omega} \;:=\; \bigl\{x \in \R^d : \forall r > 0,\; \m(\Omega \cap \ball{x}{r}) > 0\bigr\}.
+\end{equation}
+Always $\esscl{\Omega} \subseteq \cl{\Omega}$ is compact when $\Omega$ is bounded,
+and $\m(\Omega \setminus \esscl{\Omega}) = 0$.
+
+\begin{theorem}[Essential-closure half-density obstruction]
+\label{thm:half-density}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be bounded, measurable, and nowhere dense,
+and let $\nu$ be a symmetric ($\nu(-A) = \nu(A)$), locally finite, $\sigma$-finite
+Borel measure on $\R^d$. If $\Omega$ weakly tiles $\Omega^c$ with respect to $\nu$,
+then
+\begin{equation}
+\label{eq:half-density}
+\m(\Omega) \;\le\; \m(\esscl{\Omega} \setminus \Omega) \;\le\; \m(\cl{\Omega} \setminus \Omega),
+\end{equation}
+and consequently $2\m(\Omega) \le \m(\esscl{\Omega}) \le \m(\cl{\Omega})$.
+\end{theorem}
+
+Passing from $\cl{\Omega}$ to $\esscl{\Omega}$ rules out artificially inflating
+$\cl{\Omega}$ by adding a dense null set to $\Omega$: a nowhere-dense weak tile
+with symmetric measure $\nu$ must leave at least half of its \emph{essential}
+closure uncovered.
+
+Our third and fourth results constrain the Lebesgue decomposition of the
+weak-tiling measure $\nu$ itself, for \emph{arbitrary} bounded nowhere-dense sets
+(compact or non-compact, symmetric or not).
+
+\begin{theorem}[Continuous-part everywhere lower bound]
+\label{thm:cont-bound}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be bounded and nowhere dense, and suppose
+$\Omega$ weakly tiles $\Omega^c$ with respect to $\nu = \nud + \nuc$, where
+$\nud = \sum_{n=0}^{\infty} c_n \delta_{t_n}$ ($c_n \in [0,\infty]$, $t_n \in \R^d$)
+is a locally finite purely atomic measure and $\nuc$ is a locally finite Borel
+measure. Then
+\begin{equation}
+\label{eq:cont-bound}
+\nuc(x - \cl{\Omega}) \;\ge\; 1 \qquad\text{for every } x \in \R^d.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[No purely atomic weak tiling]
+\label{cor:no-atomic}
+No bounded nowhere-dense set $\Omega \subset \R^d$ ($d \ge 1$)---compact or
+non-compact, even without assuming $\m(\Omega) > 0$---can weakly tile $\Omega^c$
+with respect to any locally finite purely atomic measure
+$\nud = \sum_{n=0}^{\infty} c_n \delta_{t_n}$ (even with accumulating or dense
+atoms).
+\end{corollary}
+
+In particular, Corollary~\ref{cor:no-atomic} gives a direct geometric reason why
+no bounded nowhere-dense set can have a periodic spectrum (or any pure-point
+diffraction spectrum whose weak-tiling measure is purely atomic) in any dimension
+$d \ge 1$.
+
+\begin{theorem}[Singular-continuous lower bound on the essential closure]
+\label{thm:sc-bound}
+Let $d \ge 1$, let $\Omega \subset \R^d$ be bounded, measurable, and nowhere dense,
+and suppose $\Omega$ weakly tiles $\Omega^c$ with respect to
+$\nu = \nud + \nuac + \nusc$, where $\nud = \sum_{n=0}^{\infty} c_n \delta_{t_n}$
+is locally finite purely atomic, $\nuac \ll \m$ is locally finite and absolutely
+continuous with respect to Lebesgue measure, and $\nusc$ is a locally finite Borel
+measure. Then
+\begin{equation}
+\label{eq:sc-bound}
+\nusc(x_0 - \esscl{\Omega}) \;\ge\; 1 \qquad\text{for every } x_0 \in \esscl{\Omega}.
+\end{equation}
+\end{theorem}
+
+\begin{corollary}[Mandatory singular-continuous component]
+\label{cor:no-atomic-ac}
+Let $d \ge 1$ and let $\Omega \subset \R^d$ be bounded, measurable, and nowhere
+dense with $\m(\Omega) > 0$. No measure of the form $\nud + \nuac$ (purely atomic
+plus absolutely continuous) can weakly tile $\Omega^c$. Equivalently, in the
+Lebesgue decomposition $\nu = \nud + \nuac + \nusc$ of any weak-tiling measure of
+$\Omega^c$, the singular-continuous part $\nusc$ must be nonzero.
+\end{corollary}
+
+\subsection{Explicit scope and anti-overclaim boundary}
+\label{subsec:scope}
+
+Theorems~\ref{thm:compact-frontier}--\ref{thm:sc-bound} and their corollaries
+\emph{do not} resolve the full statement of \cite[Problem~7.1]{klm2023} in $d \ge 2$. Rather, they reduce
+the open question to a single sharp residual regime: any bounded measurable
+nowhere-dense weak tile $\Omega \subset \R^d$ of positive measure must
+simultaneously be \emph{non-closed} with essential gap
+$\m(\esscl{\Omega} \setminus \Omega) \ge \m(\Omega) > 0$ (when $\nu$ is symmetric)
+\emph{and} admit a weak-tiling measure with a \emph{nonzero singular-continuous
+component} satisfying~\eqref{eq:sc-bound} at every point of $\esscl{\Omega}$. In
+\S\ref{sec:residual} we explain concretely why neither local Baire-category
+arguments nor standard density arguments can eliminate this residual, and note
+that we do not know whether a non-closed bounded measurable nowhere-dense set
+can weakly tile its complement with $\nusc \neq 0$ even in $d = 1$.
+
+\subsection{Organization}
+
+Section~\ref{sec:prelim} establishes the upper semicontinuity lemma for compact
+preimages, basic properties of $\esscl{\Omega}$, and Tonelli null-set invariance.
+Section~\ref{sec:compact} proves Theorem~\ref{thm:compact-frontier} and
+Corollary~\ref{cor:compact-nd}. Section~\ref{sec:half-density} proves the
+closure-convolution lower bound and Theorem~\ref{thm:half-density}.
+Section~\ref{sec:atomic} proves Theorem~\ref{thm:cont-bound} and
+Corollary~\ref{cor:no-atomic}. Section~\ref{sec:sc} establishes convolution
+continuity for $\nuac$ and proves Theorem~\ref{thm:sc-bound} and
+Corollary~\ref{cor:no-atomic-ac}. Section~\ref{sec:residual} analyzes the isolated
+non-closed singular-continuous residual, and Section~\ref{sec:lean} documents the
+Lean~4 formalization and verification audit.
+
+% ============================================================================
+\section{Measure-Theoretic Preliminaries}
+\label{sec:prelim}
+
+Throughout, we work in $\R^d$ ($d \ge 1$) with Euclidean metric $d(x,y)$ (or
+equivalently the $\ell^\infty$ metric on $\mathrm{Fin}\, d \to \R$, which defines
+the same topology, compact sets, bounded sets, and Borel $\sigma$-algebra) and
+$d$-dimensional Lebesgue measure $\m$. All measures are positive Borel measures
+taking values in $[0,\infty]$. Note that every locally finite Borel measure on
+$\R^d$ is $\sigma$-finite because $\R^d = \bigcup_{k=1}^{\infty} \ball{0}{k}$.
+
+\begin{lemma}[Upper semicontinuity for compact sets]
+\label{lem:usc}
+Let $E \subset \R^d$ be compact and let $\nu$ be a locally finite Borel measure on
+$\R^d$. Then the function
+\[
+f(x) \;:=\; \nu(x - E) \;=\; \nu\bigl(\{y \in \R^d : x - y \in E\}\bigr)
+\]
+is upper semicontinuous on $\R^d$: for every $x_0 \in \R^d$ and every
+$a \in (0,\infty]$ with $f(x_0) < a$, there exists $\delta > 0$ such that
+$f(x) < a$ whenever $x \in \ball{x_0}{\delta}$.
+\end{lemma}
+
+\begin{proof}
+Fix $x_0 \in \R^d$ and $a > f(x_0)$. For each $n \in \N$, define the open
+neighborhood of $x_0 - E$ by
+\[
+U_n \;:=\; \bigl\{y \in \R^d : \exists e \in E,\; d(x_0 - y, e) < (n+1)^{-1}\bigr\}.
+\]
+The sequence $(U_n)_{n \ge 0}$ is antitone. Moreover, $U_0$ is bounded: since $E$
+is compact, $E \subseteq \cball{0}{R}$ for some $R \ge 0$, so every $y \in U_0$
+satisfies $y \in \cball{x_0}{R + 1}$, whence $\nu(U_0) < \infty$ by local
+finiteness of $\nu$.
+
+We claim that $\bigcap_{n=0}^{\infty} U_n = x_0 - E$. The inclusion $\supseteq$ is
+immediate. Conversely, if $y \in \bigcap_{n=0}^{\infty} U_n$, then for every
+$n \in \N$ there exists $e_n \in E$ with $d(x_0 - y, e_n) < (n+1)^{-1}$, so
+$x_0 - y \in \cl{E} = E$ since $E$ is closed, i.e., $y \in x_0 - E$.
+
+By continuity from above for measures with $\nu(U_0) < \infty$,
+\[
+\lim_{n \to \infty} \nu(U_n) \;=\; \nu\!\left(\bigcap_{n=0}^{\infty} U_n\right)
+\;=\; \nu(x_0 - E) \;=\; f(x_0) \;<\; a.
+\]
+Hence there exists $N \in \N$ with $\nu(U_N) < a$. Taking
+$\delta := (N+1)^{-1}$, whenever $x \in \ball{x_0}{\delta}$ and $y \in x - E$,
+setting $e := x - y \in E$ yields
+$d(x_0 - y, e) = d(x_0 - y, x - y) = d(x_0, x) < \delta = (N+1)^{-1}$, so
+$y \in U_N$. Thus $x - E \subseteq U_N$, and therefore $f(x) \le \nu(U_N) < a$.
+\end{proof}
+
+Next we record the elementary properties of the essential closure
+$\esscl{\Omega}$ defined in~\eqref{eq:ess-closure}.
+
+\begin{lemma}[Properties of the essential closure]
+\label{lem:esscl}
+For any set $\Omega \subset \R^d$:
+\begin{enumerate}[label=(\roman*)]
+\item $\esscl{\Omega} \subseteq \cl{\Omega}$, and $\esscl{\Omega}$ is closed. If
+$\Omega$ is bounded, then $\esscl{\Omega}$ is compact.
+\item $\m(\Omega \setminus \esscl{\Omega}) = 0$.
+\item If $\m(\Omega) > 0$, then $\esscl{\Omega}$ is nonempty.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) If $x \in \esscl{\Omega}$, then every ball $\ball{x}{r}$ ($r > 0$) meets
+$\Omega$ in positive measure and hence is nonempty, so $x \in \cl{\Omega}$. If
+$x \notin \esscl{\Omega}$, then $\m(\Omega \cap \ball{x}{r}) = 0$ for some
+$r > 0$; every $y \in \ball{x}{r/2}$ then satisfies
+$\ball{y}{r/2} \subseteq \ball{x}{r}$ and hence
+$\m(\Omega \cap \ball{y}{r/2}) = 0$, so $\ball{x}{r/2} \subseteq (\esscl{\Omega})^c$.
+Thus $\esscl{\Omega}$ is closed, and compact whenever $\Omega$ is bounded.
+
+(ii) The open set $(\esscl{\Omega})^c$ is covered by the family of open balls
+$\{\ball{x}{r} : x \in (\esscl{\Omega})^c,\; r > 0,\; \m(\Omega \cap \ball{x}{r}) = 0\}$.
+Since $\R^d$ is second countable (hence Lindel\"of), countably many such balls
+cover $(\esscl{\Omega})^c$, so $\Omega \setminus \esscl{\Omega}$ is covered by
+countably many null sets and has Lebesgue measure zero.
+
+(iii) If $\esscl{\Omega} = \emptyset$, then $\Omega = \Omega \setminus \esscl{\Omega}$
+would have measure zero by~(ii).
+\end{proof}
+
+Replacing $\cl{\Omega}$ by the smaller compact set $\esscl{\Omega}$ requires
+handling the Lebesgue-null remainder $N := \Omega \setminus \esscl{\Omega}$.
+For a general singular measure $\nu$, $\nu(x - N)$ need not vanish for \emph{all}
+$x \in \R^d$, but Tonelli's theorem guarantees it vanishes for $\m$-almost every
+$x \in \R^d$.
+
+\begin{lemma}[Tonelli null-set invariance]
+\label{lem:tonelli-null}
+Let $N \subset \R^d$ be measurable with $\m(N) = 0$, and let $\nu$ be a locally
+finite (hence $\sigma$-finite) Borel measure on $\R^d$. Then
+\[
+\nu(x - N) \;=\; 0 \qquad\text{for }\m\text{-almost every } x \in \R^d.
+\]
+\end{lemma}
+
+\begin{proof}
+The map $(x, y) \mapsto x - y$ is continuous, hence measurable, so the set
+$A := \{(x,y) \in \R^d \times \R^d : x - y \in N\}$ is measurable. Applying
+Tonelli's theorem to $\1_A$ on $(\R^d \times \R^d, \m \otimes \nu)$ and
+translation invariance of $\m$ gives
+\[
+\int_{\R^d} \nu(x - N)\,d\m(x)
+\;=\; \int_{\R^d} \m(y + N)\,d\nu(y)
+\;=\; \int_{\R^d} \m(N)\,d\nu(y)
+\;=\; 0.
+\]
+Since $x \mapsto \nu(x - N)$ is measurable and nonnegative, $\nu(x - N) = 0$ for
+$\m$-almost every $x \in \R^d$.
+\end{proof}
+
+% ============================================================================
+\section{Compact Boundary Nullity (Theorem~\ref{thm:compact-frontier})}
+\label{sec:compact}
+
+\begin{proof}[Proof of Theorem~\ref{thm:compact-frontier}]
+Let $f(x) := \nu(x - E)$ and define $S := \{x \in \R^d : f(x) \ge 1\}$. By
+Lemma~\ref{lem:usc}, $f$ is upper semicontinuous, so
+$S^c = \{x \in \R^d : f(x) < 1\}$ is open and $S$ is closed. Because $E$ is
+compact (hence closed), $E^c$ is open, and therefore $E^c \setminus S$ is open.
+
+Every $x \in E^c \setminus S$ satisfies $x \notin E$ and $f(x) < 1$, so $x$ lies
+in the Lebesgue-null exception set of the weak-tiling identity~\eqref{eq:weak-tile}.
+Thus $\m(E^c \setminus S) = 0$. Since $E^c \setminus S$ is open and Lebesgue
+measure gives strictly positive measure to every nonempty open set in $\R^d$, we
+conclude that $E^c \setminus S = \emptyset$, i.e., $E^c \subseteq S$.
+
+Because $S$ is closed, taking closures gives $\cl{E^c} \subseteq S$. Since $E$ is
+closed, $\fr E = \cl{E} \cap \cl{E^c} = E \cap \cl{E^c} \subseteq E \cap S$.
+Every $x \in \fr E$ therefore satisfies both $x \in E$ and $f(x) \ge 1 > 0$, so
+$\fr E$ is contained in the null exception set where $f(x) \neq \1_{E^c}(x) = 0$.
+Hence $\m(\fr E) = 0$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:compact-nd}]
+If $E \subset \R^d$ is compact and nowhere dense, then $\intr(E) = \intr(\cl{E}) = \emptyset$,
+so $\fr E = \cl{E} \setminus \intr(E) = E$. By Theorem~\ref{thm:compact-frontier},
+if $E$ weakly tiles $E^c$, then $\m(E) = \m(\fr E) = 0$, contradicting $\m(E) > 0$.
+If a measurable set $\Omega$ satisfies $\m(\Omega \triangle E) = 0$, then
+$\1_\Omega * \nu = \1_E * \nu$ almost everywhere by Lemma~\ref{lem:tonelli-null},
+so $\Omega$ weakly tiles $\Omega^c$ if and only if $E$ weakly tiles $E^c$.
+By \cite[Theorem~1.5]{levmatolcsi2022}, no such set is spectral.
+\end{proof}
+
+% ============================================================================
+\section{Essential-Closure Half-Density Obstruction (Theorem~\ref{thm:half-density})}
+\label{sec:half-density}
+
+We first record the everywhere lower bound on both $\cl{\Omega}$ and
+$\esscl{\Omega}$ for an arbitrary bounded nowhere-dense weak tile.
+
+\begin{lemma}[Everywhere lower bound on $\cl{\Omega}$ and $\esscl{\Omega}$]
+\label{lem:everywhere-cl}
+Let $\Omega \subset \R^d$ be bounded and nowhere dense, and let $\nu$ be a locally
+finite Borel measure on $\R^d$ such that $\Omega$ weakly tiles $\Omega^c$ with
+respect to $\nu$.
+\begin{enumerate}[label=(\roman*)]
+\item For every $x \in \R^d$, $\nu(x - \cl{\Omega}) \ge 1$.
+\item If in addition $\Omega$ is measurable, then for every $x \in \R^d$,
+$\nu(x - \esscl{\Omega}) \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We prove~(ii); the proof of~(i) is identical with $\esscl{\Omega}$ replaced by
+$\cl{\Omega}$ and requires no measurability or Tonelli step because
+$\Omega \subseteq \cl{\Omega}$.
+
+Set $C := \cl{\Omega}$ and $N := \Omega \setminus \esscl{\Omega}$.
+By Lemma~\ref{lem:esscl}, $\esscl{\Omega}$ is compact and $\m(N) = 0$. Since $\Omega$
+is measurable and $\esscl{\Omega}$ is closed, $N$ is measurable, so
+Lemma~\ref{lem:tonelli-null} yields $\nu(x - N) = 0$ for $\m$-almost every
+$x \in \R^d$.
+
+Let $f^*(x) := \nu(x - \esscl{\Omega})$ and $S := \{x \in \R^d : f^*(x) \ge 1\}$. By
+Lemma~\ref{lem:usc}, $S$ is closed, so $C^c \setminus S$ is open. For any
+$x \in C^c$ at which both $\nu(x - \Omega) = \1_{\Omega^c}(x)$ and
+$\nu(x - N) = 0$ hold, we have $x \notin \Omega$ (as $\Omega \subseteq C$) and
+$\Omega \subseteq \esscl{\Omega} \cup N$, whence
+\[
+1 \;=\; \nu(x - \Omega) \;\le\; \nu(x - \esscl{\Omega}) + \nu(x - N) \;=\; f^*(x),
+\]
+so $x \in S$. Hence $C^c \setminus S$ is contained in a Lebesgue-null set. Since
+$C^c \setminus S$ is open, $C^c \setminus S = \emptyset$, i.e., $C^c \subseteq S$.
+Because $\Omega$ is nowhere dense, $\intr(C) = \emptyset$, so
+$\cl{C^c} = (\intr(C))^c = \R^d$. Since $S$ is closed, $\R^d = \cl{C^c} \subseteq S$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:half-density}]
+Let $N := \Omega \setminus \esscl{\Omega}$ and $D := \esscl{\Omega} \setminus \Omega$.
+Since $\esscl{\Omega}$ is closed and $\Omega$ is measurable, both $N$ and $D$ are
+measurable. By Lemma~\ref{lem:everywhere-cl}(ii), $\nu(x - \esscl{\Omega}) \ge 1$
+for every $x \in \R^d$.
+
+For $\m$-almost every $x \in \Omega$, we have $\nu(x - \Omega) = 0$ by
+\eqref{eq:weak-tile}. Because $\Omega^* \subseteq \Omega \cup D$, subadditivity
+gives
+\[
+1 \;\le\; \nu(x - \Omega^*) \;\le\; \nu(x - \Omega) + \nu(x - D) \;=\; \nu(x - D)
+\qquad\text{for }\m\text{-a.e.\ } x \in \Omega.
+\]
+Integrating over $\Omega$, applying Tonelli's theorem, using the symmetry
+$\nu(-A) = \nu(A)$ (via the substitution $t = x - y$ vs.\ $s = y - x = -t$), and
+noting that $D \subseteq \Omega^c$ implies $\nu(y - \Omega) = 1$ for
+$\m$-almost every $y \in D$, we obtain
+\begin{align*}
+\m(\Omega)
+&\;\le\; \int_{\Omega} \nu(x - D)\,d\m(x)
+ \;=\; \int_{\R^d} \int_{\R^d} \1_{\Omega}(x)\,\1_{D}(x - t)\,d\nu(t)\,d\m(x) \\
+&\;=\; \int_{\R^d} \int_{\R^d} \1_{\Omega}(y + t)\,\1_{D}(y)\,d\m(y)\,d\nu(t) \\
+&\;=\; \int_{\R^d} \int_{\R^d} \1_{\Omega}(y - s)\,\1_{D}(y)\,d\m(y)\,d\nu(s) \\
+&\;=\; \int_{D} \nu(y - \Omega)\,d\m(y)
+ \;=\; \int_{D} 1\,d\m(y)
+ \;=\; \m(D).
+\end{align*}
+Since $\Omega^* \subseteq \cl{\Omega}$, we have
+$\m(\Omega) \le \m(\Omega^* \setminus \Omega) \le \m(\cl{\Omega} \setminus \Omega)$.
+Finally, because $\m(\Omega \setminus \Omega^*) = 0$ by Lemma~\ref{lem:esscl}(ii),
+$\m(\Omega^*) = \m(\Omega \cap \Omega^*) + \m(\Omega^* \setminus \Omega)
+= \m(\Omega) + \m(\Omega^* \setminus \Omega) \ge 2\m(\Omega)$.
+\end{proof}
+
+\begin{remark}
+The Lean~4 formalization independently verifies both the closure bound
+$\m(\Omega) \le \m(\cl{\Omega} \setminus \Omega)$ and the sharpened
+essential-closure bound $\m(\Omega) \le \m(\esscl{\Omega} \setminus \Omega)$;
+see Table~\ref{tab:lean-map} for the exact declaration names.
+\end{remark}
+
+% ============================================================================
+\section{Elimination of Purely Atomic Weak Tilings (Theorem~\ref{thm:cont-bound})}
+\label{sec:atomic}
+
+\begin{proof}[Proof of Theorem~\ref{thm:cont-bound}]
+Let $C := \cl{\Omega}$ (compact since $\Omega$ is bounded), and choose $R \ge 1$
+such that $\Omega \subseteq \cball{0}{R}$. Fix any $x_0 \in \R^d$ and any
+$\varepsilon \in (0,1)$. We will prove that $\nuc(x_0 - C) \ge 1 - \varepsilon$;
+letting $\varepsilon \to 0^+$ then gives $\nuc(x_0 - C) \ge 1$.
+
+Consider the compact ball $K := \cball{x_0}{1 + R}$. By local finiteness of
+$\nud = \sum_{n=0}^{\infty} c_n \delta_{t_n}$,
+\[
+\sum_{n=0}^{\infty} c_n \1_K(t_n) \;=\; \nud(K) \;<\; \infty.
+\]
+Hence there exists $N \in \N$ such that the tail satisfies
+\begin{equation}
+\label{eq:tail-atomic}
+\sum_{n \ge N} c_n \1_K(t_n) \;<\; \varepsilon.
+\end{equation}
+Define the finite union of translates of $C$:
+\[
+F \;:=\; C \cup \bigcup_{n < N} (C + t_n).
+\]
+Because $C$ is closed and nowhere dense and each translate $C + t_n$ is closed and
+nowhere dense, $F$ is closed and nowhere dense. Set
+\[
+W \;:=\; \ball{x_0}{1} \setminus F.
+\]
+Then $W$ is open. Moreover, $x_0 \in \cl{W}$: for every $r \in (0,1)$, the ball
+$\ball{x_0}{r}$ cannot be contained in $F$ (otherwise $x_0 \in \intr(F) = \emptyset$),
+so $\ball{x_0}{r} \cap W \neq \emptyset$.
+
+Now take any $x \in W$. First, $x \notin C$, so $x \notin \Omega$. Second, for
+every $n < N$, $x \notin C + t_n$, so $x - t_n \notin \Omega$. Third, for every
+$n \ge N$, if $x - t_n \in \Omega$ then $d(t_n, x_0) \le d(t_n, x) + d(x, x_0)
+= d(x - t_n, 0) + d(x, x_0) \le R + 1$, so $t_n \in K$. Therefore, using
+\eqref{eq:tail-atomic},
+\begin{equation}
+\label{eq:nud-small}
+\nud(x - \Omega) \;=\; \sum_{n \ge N} c_n \1_{\Omega}(x - t_n)
+\;\le\; \sum_{n \ge N} c_n \1_K(t_n) \;<\; \varepsilon
+\qquad\text{for all } x \in W.
+\end{equation}
+Set $S_\varepsilon := \{x \in \R^d : \nuc(x - C) \ge 1 - \varepsilon\}$. By
+Lemma~\ref{lem:usc}, $S_\varepsilon$ is closed, so $W \setminus S_\varepsilon$ is
+open. At any point $x \in W$ where the weak-tiling equation
+$(\nud + \nuc)(x - \Omega) = \1_{\Omega^c}(x)$ holds, we have $x \notin \Omega$
+and~\eqref{eq:nud-small}, whence
+\[
+1 \;=\; \nud(x - \Omega) + \nuc(x - \Omega) \;\le\; \varepsilon + \nuc(x - C),
+\]
+so $\nuc(x - C) \ge 1 - \varepsilon$, i.e., $x \in S_\varepsilon$. Thus the open
+set $W \setminus S_\varepsilon$ is contained in a Lebesgue-null set and is
+therefore empty: $W \subseteq S_\varepsilon$. Since $S_\varepsilon$ is closed and
+$x_0 \in \cl{W}$, it follows that $x_0 \in S_\varepsilon$, i.e.,
+$\nuc(x_0 - C) \ge 1 - \varepsilon$. Letting $\varepsilon \to 0^+$ yields
+$\nuc(x_0 - C) \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:no-atomic}]
+Take $\nuc = 0$ in Theorem~\ref{thm:cont-bound} at $x_0 = 0$: if $\Omega$ weakly
+tiled $\Omega^c$ with respect to $\nud$, we would obtain $1 \le 0(0 - \cl{\Omega}) = 0$,
+a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Mandatory Singular-Continuous Component (Theorem~\ref{thm:sc-bound})}
+\label{sec:sc}
+
+To remove not only the atomic part $\nud$ but also the absolutely continuous part
+$\nuac$, we need continuity of $x \mapsto \nuac(x - \Omega)$.
+
+\begin{lemma}[Continuity of convolution with an absolutely continuous measure]
+\label{lem:ac-cont}
+Let $\Omega \subset \R^d$ be bounded and measurable, and let $\nuac$ be a locally
+finite Borel measure on $\R^d$ with $\nuac \ll \m$. Then the function
+\[
+h_{\mathrm{ac}}(x) \;:=\; \nuac(x - \Omega)
+\]
+is continuous at every point $x_0 \in \R^d$.
+\end{lemma}
+
+\begin{proof}
+Fix $x_0 \in \R^d$, and choose $R \ge 1$ with $\Omega \subseteq \cball{0}{R}$. Set
+$M := \cball{x_0}{1 + R}$. Whenever $x \in \ball{x_0}{1}$ and $x - y \in \Omega$,
+we have $d(y, x_0) \le d(y, x) + d(x, x_0) \le R + 1$, so $x - \Omega \subseteq M$.
+Let $\mu_M := \nuac\vert_M$ be the restriction of $\nuac$ to $M$. Because $M$ is
+compact and $\nuac$ is locally finite, $\mu_M$ is a finite measure with
+$\mu_M \ll \m$.
+
+Let $g := \frac{d\mu_M}{d\m} \in L^1(\R^d, \m)$ be the nonnegative Radon--Nikodym
+derivative of $\mu_M$ with respect to Lebesgue measure. For every
+$x \in \ball{x_0}{1}$, since $x - \Omega \subseteq M$,
+\[
+h_{\mathrm{ac}}(x) \;=\; \mu_M(x - \Omega)
+\;=\; \int_{x - \Omega} g(y)\,d\m(y)
+\;=\; \int_{\Omega} g(x - u)\,d\m(u),
+\]
+where the last equality uses translation and reflection invariance of Lebesgue
+measure on $\R^d$. (In particular, $h_{\mathrm{ac}}(x) < \infty$ for all
+$x \in \ball{x_0}{1}$.)
+
+To verify continuity at $x_0$, let $\varepsilon > 0$. Since compactly supported
+continuous functions are dense in $L^1(\R^d, \m)$, choose
+$\phi \in C_c(\R^d)$ with $\|g - \phi\|_{L^1(\m)} < \varepsilon / 3$. Because
+$\phi$ is compactly supported and continuous, it is uniformly continuous, so
+there exists $\delta \in (0,1)$ such that $|\phi(z_1) - \phi(z_2)| < \varepsilon / (3(\m(\Omega) + 1))$
+whenever $d(z_1, z_2) < \delta$. Then for every $x \in \ball{x_0}{\delta}$,
+\begin{align*}
+|h_{\mathrm{ac}}(x) - h_{\mathrm{ac}}(x_0)|
+&\;\le\; \int_{\Omega} |g(x - u) - \phi(x - u)|\,d\m(u)
+      + \int_{\Omega} |\phi(x - u) - \phi(x_0 - u)|\,d\m(u) \\
+&\qquad + \int_{\Omega} |\phi(x_0 - u) - g(x_0 - u)|\,d\m(u) \\
+&\;\le\; \|g - \phi\|_{L^1(\m)} + \frac{\varepsilon\,\m(\Omega)}{3(\m(\Omega)+1)}
+      + \|g - \phi\|_{L^1(\m)}
+ \;<\; \varepsilon. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sc-bound}]
+Let $C := \cl{\Omega}$, $N_{\mathrm{null}} := \Omega \setminus \esscl{\Omega}$,
+and choose $R \ge 1$ with $\Omega \subseteq \cball{0}{R}$. By
+Lemma~\ref{lem:esscl}, $\esscl{\Omega}$ is compact and $\m(N_{\mathrm{null}}) = 0$.
+Since $N_{\mathrm{null}}$ is measurable and $\nusc$ is locally finite,
+Lemma~\ref{lem:tonelli-null} yields
+\begin{equation}
+\label{eq:sc-null-ae}
+\nusc(x - N_{\mathrm{null}}) \;=\; 0 \qquad\text{for }\m\text{-almost every } x \in \R^d.
+\end{equation}
+
+Fix any $x_0 \in \Omega^*$. We first prove that $h_{\mathrm{ac}}(x_0) := \nuac(x_0 - \Omega) = 0$.
+Indeed, suppose for contradiction that $h_{\mathrm{ac}}(x_0) > 0$. By
+Lemma~\ref{lem:ac-cont}, $h_{\mathrm{ac}}$ is continuous at $x_0$, so there exists
+$r > 0$ such that $h_{\mathrm{ac}}(x) > 0$ for all $x \in \ball{x_0}{r}$. For
+every $x \in \Omega \cap \ball{x_0}{r}$, we have
+$(\nud + \nuac + \nusc)(x - \Omega) \ge h_{\mathrm{ac}}(x) > 0 = \1_{\Omega^c}(x)$,
+so $\Omega \cap \ball{x_0}{r}$ is contained in the null exception set of
+\eqref{eq:weak-tile}. Thus $\m(\Omega \cap \ball{x_0}{r}) = 0$, contradicting
+$x_0 \in \Omega^*$. Hence $h_{\mathrm{ac}}(x_0) = 0$.
+
+Now fix any $\varepsilon \in (0, 1)$; we prove $\nusc(x_0 - \Omega^*) \ge 1 - \varepsilon$.
+Choose $\eta := \varepsilon / 2 > 0$. By continuity of $h_{\mathrm{ac}}$ at $x_0$
+and $h_{\mathrm{ac}}(x_0) = 0$, there exists $r_1 \in (0, 1]$ such that
+\begin{equation}
+\label{eq:ac-small}
+h_{\mathrm{ac}}(x) \;<\; \eta \qquad\text{for all } x \in \ball{x_0}{r_1}.
+\end{equation}
+As in the proof of Theorem~\ref{thm:cont-bound}, local finiteness of $\nud$ on
+$K := \cball{x_0}{1 + R}$ gives $N \in \N$ such that
+$\sum_{n \ge N} c_n \1_K(t_n) < \eta$. Set
+\[
+F \;:=\; C \cup \bigcup_{n < N} (C + t_n)
+\qquad\text{and}\qquad
+W \;:=\; \ball{x_0}{r_1} \setminus F.
+\]
+Then $F$ is closed and nowhere dense, $W$ is open, and $x_0 \in \cl{W}$. Since
+$r_1 \le 1$, every $x \in W$ satisfies $x \notin \Omega$, $\nud(x - \Omega) < \eta$
+(by the same bound as~\eqref{eq:nud-small}), and $\nuac(x - \Omega) < \eta$
+(by~\eqref{eq:ac-small}).
+
+Define $S_\varepsilon := \{x \in \R^d : \nusc(x - \Omega^*) \ge 1 - \varepsilon\}$.
+By Lemma~\ref{lem:usc} applied to the compact set $\Omega^*$, $S_\varepsilon$ is
+closed, so $W \setminus S_\varepsilon$ is open. At any $x \in W$ where both
+\eqref{eq:weak-tile} and~\eqref{eq:sc-null-ae} hold, using
+$\Omega \subseteq \Omega^* \cup N_{\mathrm{null}}$ gives
+\[
+1 \;=\; \nud(x - \Omega) + \nuac(x - \Omega) + \nusc(x - \Omega)
+\;\le\; \eta + \eta + \nusc(x - \Omega^*) + 0
+\;=\; \varepsilon + \nusc(x - \Omega^*),
+\]
+and therefore $\nusc(x - \Omega^*) \ge 1 - \varepsilon$, i.e., $x \in S_\varepsilon$.
+Hence the open set $W \setminus S_\varepsilon$ is Lebesgue-null and therefore
+empty: $W \subseteq S_\varepsilon$. Since $S_\varepsilon$ is closed and
+$x_0 \in \cl{W}$, we obtain $x_0 \in S_\varepsilon$, i.e.,
+$\nusc(x_0 - \Omega^*) \ge 1 - \varepsilon$. Letting $\varepsilon \to 0^+$ yields
+$\nusc(x_0 - \Omega^*) \ge 1$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:no-atomic-ac}]
+Since $\m(\Omega) > 0$, Lemma~\ref{lem:esscl}(iii) provides a point
+$x_0 \in \esscl{\Omega}$. Taking $\nusc = 0$ in Theorem~\ref{thm:sc-bound}
+produces $1 \le 0(x_0 - \esscl{\Omega}) = 0$, a contradiction.
+\end{proof}
+
+% ============================================================================
+\section{Analysis of the Isolated Non-Closed Residual}
+\label{sec:residual}
+
+Theorems~\ref{thm:compact-frontier}--\ref{thm:sc-bound} sharpen
+\cite[Problem~7.1]{klm2023} by eliminating:
+\begin{itemize}[leftmargin=2em]
+\item every compact nowhere-dense set (and every set equal a.e.\ to one) in all
+dimensions $d \ge 1$ (Corollary~\ref{cor:compact-nd});
+\item every bounded measurable nowhere-dense set whose symmetric weak-tiling
+measure fails the essential-closure gap bound
+$\m(\esscl{\Omega} \setminus \Omega) \ge \m(\Omega)$
+(Theorem~\ref{thm:half-density}); and
+\item every weak-tiling measure without a singular-continuous component---including
+all purely atomic measures (even dense ones) and all sums $\nud + \nuac$
+(Corollaries~\ref{cor:no-atomic} and~\ref{cor:no-atomic-ac}).
+\end{itemize}
+
+The remaining open case of weak tiling for bounded nowhere-dense sets is therefore
+confined to the simultaneous regime:
+\begin{equation}
+\label{eq:residual}
+\begin{aligned}
+&\Omega \subset \R^d \text{ non-closed, bounded, measurable, nowhere dense,}\\
+&\m(\esscl{\Omega} \setminus \Omega) \ge \m(\Omega) > 0, \qquad
+\nusc(x_0 - \esscl{\Omega}) \ge 1 \ \ (\forall x_0 \in \esscl{\Omega}).
+\end{aligned}
+\end{equation}
+
+Two elementary constructions illustrate why purely local Baire-category or
+Lebesgue-density arguments do not by themselves rule out~\eqref{eq:residual}:
+
+\begin{example}[Singular-continuous jump across a fat Cantor boundary]
+Let $K \subset [0,1]$ be a fat Cantor set with $\m(K) = 1/2$, set
+$S := K \cup (([0,1] \setminus K) + 1) \subset [0,2]$ (so $S$ tiles $\R$ by $\Z$),
+and define the non-nowhere-dense tile
+\[
+T_2 \;:=\; [0,1] \times S \;\subset\; \R^2.
+\]
+Define the locally finite Borel measure $\nu := \nud + \nusc$ on $\R^2$, where
+$\nud := \sum_{j \in \Z \setminus \{0\}} \delta_{(j,0)}$ is purely atomic and
+$\nusc := \m_1 \otimes \sum_{k \in \Z \setminus \{0\}} \delta_k$ is purely
+singular-continuous (with $\m_1$ one-dimensional Lebesgue measure on the first
+coordinate). For $\m$-almost every $(x,y) \in \R^2$,
+\[
+(\1_{T_2} * \nud)(x,y) \;=\; \1_{\R \setminus [0,1]}(x)\,\1_{S}(y),
+\qquad
+(\1_{T_2} * \nusc)(x,y) \;=\; \1_{S^c}(y),
+\]
+so $(\1_{T_2} * \nu)(x,y) = 1 - \1_{[0,1]}(x)\1_{S}(y) = \1_{T_2^c}(x,y)$ a.e.;
+thus $T_2$ weakly tiles $T_2^c$ with respect to $\nu$. In particular, the
+singular-continuous convolution $\1_{T_2} * \nusc = \1_{\R \times S^c}$ jumps
+sharply from $0$ on the positive-measure Cantor slices $[0,1] \times K$ to $1$ on
+the adjacent dense open gaps $[0,1] \times ([0,1] \setminus K)$: unlike
+$\1_\Omega * \nuac$, convolution with $\nusc$ enjoys no continuity obstruction
+across porous boundaries.
+\end{example}
+
+\begin{example}[Non-closed partitioned nowhere-dense cover]
+Partition $K \setminus \{0,1\} = A \sqcup B$ for a fat Cantor set $K \subset [0,1]$
+of measure $1/2$ into two disjoint measurable subsets that are both essentially
+dense in $K$ (i.e., $\esscl{A} = \esscl{B} = K$) with $\m(A) = \m(B) = 1/4$, and
+set $\Omega := A \cup (B + 1)$. Then $\Omega$ is bounded, measurable, nowhere
+dense, and satisfies $\esscl{\Omega} = K \cup (K + 1)$, so
+$\m(\esscl{\Omega} \setminus \Omega) = 1/2 = \m(\Omega)$, attaining equality in
+the inequality~\eqref{eq:half-density} (we do not claim $\Omega$ weakly tiles). Moreover, translating $\Omega$ by $+1$ moves $A$
+onto $A + 1 \subseteq \esscl{\Omega} \setminus \Omega$, and translating $\Omega$
+by $-1$ moves $B + 1$ onto $B \subseteq \esscl{\Omega} \setminus \Omega$, in both
+cases disjointly from $\Omega$ itself. Thus, for non-closed nowhere-dense sets,
+the gap $D = \esscl{\Omega} \setminus \Omega$ can genuinely absorb translates of
+$\Omega$ without self-intersection, defeating the compact-boundary mechanism of
+Theorem~\ref{thm:compact-frontier}.
+\end{example}
+
+Finally, observe the contrast between $d = 1$ and $d \ge 2$:
+\begin{itemize}[leftmargin=2em]
+\item In $d = 1$, \emph{spectral} bounded nowhere-dense sets are already ruled out
+because every spectrum in $\R$ is periodic~\cite{iosevichkolountzakis2013}, so the
+associated weak-tiling measure is purely atomic and eliminated by
+Corollary~\ref{cor:no-atomic}. However, we do not know whether a
+non-closed bounded measurable nowhere-dense set in $\R^1$ can \emph{weakly tile}
+its complement with a singular-continuous measure $\nusc \neq 0$.
+\item In $d \ge 2$, spectra need not be periodic and the weak-tiling measure of a
+spectral set can possess a singular-continuous component
+(cf.~\cite[Example~3.4]{levmatolcsi2022}). Closing \cite[Problem~7.1]{klm2023}
+will therefore require either a non-local geometric obstruction to non-closed
+nowhere-dense weak tiles with $\nusc \neq 0$, or a harmonic-analytic theorem
+ruling out singular-continuous diffraction satisfying
+$\nusc(x_0 - \esscl{\Omega}) \ge 1$ on $\esscl{\Omega}$.
+\end{itemize}
+
+% ============================================================================
+\section{Lean~4 Formalization and Verification Audit}
+\label{sec:lean}
+
+Every theorem and lemma in Sections~\ref{sec:prelim}--\ref{sec:sc} (except the
+product extension in Corollary~\ref{cor:compact-nd}, which applies
+\cite[Theorem~1.7]{klm2023} externally) has been formalized and machine-checked in
+Lean~4 (\texttt{v4.33.1}) against Mathlib (revision \texttt{0df444a360ea}) across
+two modules totaling $1{,}294$ lines ($1{,}309$ lines including the root import and
+axiom-audit script), with zero \texttt{sorry}s, zero compiler warnings, and zero
+custom axioms. The full source code and verification receipt are available at
+\url{https://github.com/jrobert1430-cyber/nowhere-dense-weak-tiles}. Running
+\begin{center}
+\texttt{lake build \&\& lake env lean scripts/audit\_axioms.lean}
+\end{center}
+verifies that all $11$ declarations in Table~\ref{tab:lean-map} depend strictly on
+the three standard Lean/Mathlib axioms
+\texttt{[propext, Classical.choice, Quot.sound]}. Every declaration lives in
+\texttt{namespace CompactWeakTile} across two modules under
+\texttt{\small NowhereDenseWeakTiles/}:
+\begin{itemize}[align=left, leftmargin=3.5em]
+\item[\textsf{CWT}:] \texttt{\small CompactWeakTile.lean} (536 lines);
+\item[\textsf{SCO}:] \texttt{\small SingularContinuousObstruction.lean} (758 lines).
+\end{itemize}
+
+\begin{table}[!ht]
+\centering
+\caption{Paper results and machine-checked Lean~4 declarations.}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4 Declaration & Module \\
+\midrule
+Lemma~\ref{lem:usc} & \texttt{usc\_measure\_sub\_preimage} & \textsf{CWT} \\
+Theorem~\ref{thm:compact-frontier} & \texttt{compact\_weakTile\_measure\_frontier\_eq\_zero} & \textsf{CWT} \\
+Corollary~\ref{cor:compact-nd} & \texttt{not\_weakTile\_of\_isCompact\_isNowhereDense} & \textsf{CWT} \\
+Lemma~\ref{lem:everywhere-cl}(i) & \texttt{one\_le\_closure\_conv\_of\_nowhereDense\_weakTile} & \textsf{CWT} \\
+Theorem~\ref{thm:half-density} ($\cl{\Omega}$) & \texttt{half\_density\_of\_nowhereDense\_symmetric\_weakTile} & \textsf{CWT} \\
+Theorem~\ref{thm:cont-bound} & \texttt{one\_le\_cont\_closure\_conv\_of\_nowhereDense\_weakTile} & \textsf{CWT} \\
+Corollary~\ref{cor:no-atomic} & \texttt{not\_purelyAtomic\_weakTile\_of\_isNowhereDense} & \textsf{CWT} \\
+Theorem~\ref{thm:half-density} ($\esscl{\Omega}$) & \texttt{half\_density\_essClosure\_of\_nowhereDense\_symmetric\_weakTile} & \textsf{SCO} \\
+Lemma~\ref{lem:ac-cont} & \texttt{continuousAt\_ac\_sub\_preimage} & \textsf{SCO} \\
+Theorem~\ref{thm:sc-bound} & \texttt{one\_le\_singCont\_essClosure\_conv\_of\_nowhereDense\_weakTile} & \textsf{SCO} \\
+Corollary~\ref{cor:no-atomic-ac} & \texttt{not\_atomicPlusAC\_weakTile\_of\_isNowhereDense} & \textsf{SCO} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section*{AI-Assistance and Formal Verification Disclosure}
+
+Portions of the proof exploration, Lean~4 formalization, and manuscript
+preparation were assisted by custom locally trained reasoning models and an
+automated formal-verification harness developed by the author, alongside
+general-purpose large language model assistants (Gemini and Claude). All
+mathematical definitions, theorem statements, and proofs presented in this paper
+are independently machine-checked by the Lean~4 kernel (\texttt{v4.33.1}) against
+Mathlib using only the standard axioms
+\texttt{[propext, Classical.choice, Quot.sound]}; none of these models or tools
+are required to verify any result in the paper.
+
+\bibliographystyle{amsplain}
+\bibliography{references}
+
+\end{document}
